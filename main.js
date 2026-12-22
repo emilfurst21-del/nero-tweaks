@@ -94,6 +94,22 @@ async function walk(root) {
   return { total, skipped, files: big(files), dirs: big([...dirs].map(([p, s]) => ({ p, s }))).slice(0, 12) };
 }
 ipcMain.handle('walk', answer(walk));
+// a game's own program file: skips installers and helpers, prefers Unreal's shipping build, then a matching name, then size
+ipcMain.handle('exes', answer(async (root, name) => {
+  const out = [], word = String(name).toLowerCase().replace(/[^a-z0-9]/g, ''), top = path.resolve(root);
+  const look = async (dir, deep) => {
+    for (const x of await fs.readdir(dir, { withFileTypes: true }).catch(() => [])) {
+      const p = path.join(dir, x.name);
+      if (x.isDirectory()) { if (deep < 6 && !/^(_?commonredist|redist|engine|directx|easyanticheat|battleye|\.egstore|content|data)$/i.test(x.name)) await look(p, deep + 1); }
+      else if (/\.exe$/i.test(x.name) && !/unins|setup|redist|crash|report|launcher|helper|install|anticheat|battleye|beservice|beclient|protected|cef|webhelper|updat|prereq|dxweb|_be\.|_eac/i.test(x.name)) {
+        const n = x.name.toLowerCase().replace(/\.exe$/, '').replace(/[^a-z0-9]/g, ''), size = await fs.stat(p).then(s => s.size, () => 0);
+        out.push({ p, r: (/shipping/.test(n) ? 4 : 0) + (word && (n.startsWith(word) || word.startsWith(n)) ? 2 : 0) + Math.min(1, size / 2e8) });
+      }
+    }
+  };
+  await look(top, 0);
+  return out.sort((a, b) => b.r - a.r).slice(0, 12).map(x => x.p);
+}));
 ipcMain.handle('latest', answer(async () => {
   const r = await net.fetch('https://api.github.com/repos/emilfurst21-del/nero-tweaks/releases/latest', { credentials: 'omit' });
   if (!r.ok) throw new Error('GitHub answered ' + r.status);

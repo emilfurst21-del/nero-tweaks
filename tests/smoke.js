@@ -51,7 +51,7 @@ const until = async (what, f, ms = 90000) => {
 
     // every page opens, and the locks match the edition
     await sleep(500);
-    const pages = ['dashboard', 'fortnite', 'aim', 'boost', 'tweaks', 't-rec', 't-perf', 't-input', 't-gpu', 't-cpu', 't-privacy', 't-debloat', 't-adv', 'network', 'devices', 'd-sens', 'd-pad', 'check', 'cleanup', 'c-mem', 'c-store', 'c-start', 'c-proc', 'restore', 'settings'];
+    const pages = ['dashboard', 'fortnite', 'aim', 'play', 'boost', 'tweaks', 't-rec', 't-perf', 't-input', 't-gpu', 't-cpu', 't-privacy', 't-debloat', 't-adv', 'network', 'devices', 'd-sens', 'd-pad', 'check', 'cleanup', 'c-mem', 'c-store', 'c-start', 'c-proc', 'restore', 'settings'];
     let locked = 0;
     for (const p of pages) {
       await js(`location.hash='${p}'`); await sleep(150); if (win) await idle();
@@ -59,7 +59,7 @@ const until = async (what, f, ms = 90000) => {
       assert(p === 'dashboard' || await js(`document.getElementById('v-dashboard').hidden`), `${p} opens the dashboard instead`);
       if (await js(`!!document.querySelector('main>section.locked:not([hidden])')`)) locked++;
     }
-    assert.equal(locked, { normal: 11, pro: 2, ultimate: 0 }[edition], 'locked pages');
+    assert.equal(locked, { normal: 12, pro: 2, ultimate: 0 }[edition], 'locked pages');
     assert.equal(await js(`document.title`), 'Nero tweaks ' + edition[0].toUpperCase() + edition.slice(1));
 
     // one logo everywhere
@@ -155,6 +155,34 @@ const until = async (what, f, ms = 90000) => {
       await click('cgo'); await click('cgo');
       assert(!fs.existsSync(path.join(dumps, 'old.dmp')), 'crash dump is deleted');
       assert(fs.existsSync(path.join(keep, 'mine.txt')), 'files behind a linked folder are left alone');
+
+      // Game profiles: a stand-in Unreal game in a stand-in Steam library, optimized and then restored
+      const steam = path.join(profile, 'steam'), gdir = path.join(steam, 'steamapps/common/NeroGame'), gexe = path.join(gdir, 'NeroProj/Binaries/Win64/NeroProj-Win64-Shipping.exe'), gini = path.join(local, 'NeroProj/Saved/Config/Windows/GameUserSettings.ini');
+      const gtext = '[ScalabilityGroups]\r\nsg.ResolutionQuality=100\r\nsg.ShadowQuality=3\r\nsg.TextureQuality=3\r\n[/Script/Engine.GameUserSettings]\r\nbUseVSync=True\r\nName=\u00e5\r\n';
+      for (const f of [gexe, gini]) fs.mkdirSync(path.dirname(f), { recursive: true });
+      fs.writeFileSync(gexe, 'x'); fs.writeFileSync(path.join(gdir, 'UnityCrashHandler.exe'), 'xx'); fs.writeFileSync(gini, gtext, 'latin1');
+      fs.writeFileSync(path.join(steam, 'steamapps/appmanifest_999.acf'), '"AppState"\n{\n"appid" "999"\n"name" "Nero Game"\n"installdir" "NeroGame"\n}');
+      execFileSync('reg.exe', ['add', 'HKCU\\Software\\Valve\\Steam', '/v', 'SteamPath', '/d', steam, '/f']);
+      if (edition !== 'normal') {
+        await js(`location.hash='fortnite'`); await sleep(300); await click('gscan'); await js(`location.hash='play'`); await sleep(500); await idle();
+        assert.match(await text('gbody'), /NeroProj-Win64-Shipping\.exe/, 'game program file');
+        const G = 'HKCU\\Software\\Microsoft\\DirectX\\UserGpuPreferences', I = 'HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Image File Execution Options\\NeroProj-Win64-Shipping.exe\\PerfOptions', L = 'HKCU\\Software\\Microsoft\\Windows NT\\CurrentVersion\\AppCompatFlags\\Layers';
+        const raw = (k, v) => { try { return execFileSync('reg.exe', ['query', k, '/v', v], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch { return ''; } }, gp = async (k) => { await js(`document.querySelector('#gbody [data-gp=${k}]').click()`); await sleep(300); await idle(); };
+        await click('gall'); assert.match(raw(G, gexe), /GpuPreference=2/, 'graphics card: ' + await text('msg')); assert.equal(reg(I, 'CpuPriorityClass'), '0x3', 'priority');
+        await gp('fso'); assert.match(raw(L, gexe), /DISABLEDXMAXIMIZEDWINDOWEDMODE/, 'fullscreen fix');
+        await gp('max'); const g2 = fs.readFileSync(gini, 'latin1'); assert.match(g2, /ShadowQuality=0\r\n/); assert.match(g2, /ResolutionQuality=100/); assert.match(g2, /bUseVSync=False/);
+        await js(`location.hash='restore'`); await sleep(200); await click('rest');
+        assert.equal(fs.readFileSync(gini, 'latin1'), gtext, 'game file restored'); assert.equal(raw(G, gexe) + raw(L, gexe), '', 'game settings restored'); assert.equal(reg(I, 'CpuPriorityClass'), null, 'priority restored');
+
+        // FPS: a browser animation drawn through DirectX on the processor stands in for a game
+        const edge = ['C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe', 'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe'].find(fs.existsSync);
+        const anim = path.join(profile, 'a.html'); fs.writeFileSync(anim, '<canvas id=c width=600 height=400></canvas><script>const g=c.getContext("webgl");let t=0;(function f(){t+=.05;g.clearColor(Math.abs(Math.sin(t)),0,0,1);g.clear(16384);requestAnimationFrame(f)})()</script>');
+        const br = spawn(edge, ['--use-angle=d3d11-warp', '--ignore-gpu-blocklist', '--no-first-run', '--user-data-dir=' + path.join(profile, 'edge'), '--app=file:///' + anim.replace(/\\/g, '/')], { stdio: 'ignore' });
+        await js(`location.hash='play'`); await sleep(500); await idle();
+        await js(`document.getElementById('fpsw').value='5';document.getElementById('fpss').value='15'`); await click('fpsb');
+        console.log('FPS', await text('msg'), '|', await text('fpsl')); try { execFileSync('taskkill', ['/pid', String(br.pid), '/T', '/F'], { stdio: 'ignore' }); } catch {}
+        assert.match(await text('msg') + await text('fpsl'), /FPS|No game frames were seen/, 'FPS count runs');
+      }
 
       // RAM cache, largest files and old downloads
       await js(`location.hash='c-mem'`); await sleep(300); await idle(); await click('ramgo');

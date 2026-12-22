@@ -81,6 +81,12 @@
 <div class="row"><button class="main" data-launch="fn" data-b="1">Boost and launch</button><button data-launch="fn">Launch only</button><button id="gscan">Search again</button></div></div>
 <div class="head"><h3>Your other games</h3><p>Games found in Epic Games and Steam. Boost keeps the launcher a game needs open.</p></div><div class="gm" id="glist"></div></section>
 
+<section id="v-gprof" hidden><div class="head"><h2>Games</h2><p>Every Epic and Steam game on this PC gets its own settings. Restore puts everything back.</p></div>
+<div class="hero"><div class="head"><h3>Optimize all games</h3><p>Turns on the strong graphics card, high priority and Game Boost for all your games. Asks for admin once.</p></div><div class="row"><button class="main" id="gall">Optimize all games</button></div></div>
+<div class="card"><h3>Settings for one game</h3><div class="row"><select id="gpick" aria-label="Game"></select></div><div id="gbody"></div></div></section>
+<section id="v-fpsm" hidden><div class="card"><h3>Measure your FPS</h3><p>Counts the frames your game really shows. Press a button, say yes to the admin question, then switch to the game and play.</p>
+<div class="row"><label>Start after <select id="fpsw"><option value="5">5 seconds</option><option value="10" selected>10 seconds</option><option value="20">20 seconds</option></select></label><label>Count for <select id="fpss"><option value="15">15 seconds</option><option value="30" selected>30 seconds</option><option value="60">60 seconds</option></select></label></div>
+<div class="row"><button class="main" id="fpsb">Measure before</button><button class="main" id="fpsa">Measure after</button><button id="fpsx">Clear results</button></div><div id="fpsr"></div><div class="list" id="fpsl"></div></div></section>
 <section id="v-fps" hidden><div class="hero"><div class="head"><h2>FPS booster</h2><p>Everything here that can raise or steady your frame rate. The biggest wins are usually a fresh graphics driver, closing background apps and the right settings in the game.</p></div>
 <div class="row"><button class="main" id="fgo" data-bundle="fps">Boost FPS</button><a href="#boost" style="padding:10px 0">Open Game Boost</a><span class="bn" data-for="fps" style="color:var(--mut)"></span></div><div class="bl" data-list="fps"></div></div>
 <div class="card"><h3>More for your hardware</h3><p>Processor and graphics card settings have their own pages.</p><div class="row"><a href="#cpu">CPU tune</a><a href="#gpu">GPU tune</a></div></div>
@@ -161,5 +167,5 @@
 <div class="card"><h3>Removed apps</h3><ul id="rml"></ul></div><div class="card"><h3>History</h3><ul id="log"></ul></div></div></section>
 
 </main><div id="foot"><p id="ft"></p><button id="undo">Undo selection</button><button class="main" id="go">Apply</button></div></div></div><div id="msg" role="status"></div>
-<script src="pc.js"></script><script src="setup.js"></script><script src="app.js"></script></body></html>
+<script src="pc.js"></script><script src="setup.js"></script><script src="games.js"></script><script src="app.js"></script></body></html>
 
