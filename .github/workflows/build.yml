@@ -20,6 +20,11 @@ jobs:
           cache: npm
       - run: npm ci
       - run: node build.js ${{ matrix.edition }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.edition }}
+          path: dist/*.exe
+          retention-days: 7
       - name: Startup time (portable, three launches)
         shell: bash
         run: for i in 1 2 3; do node tests/smoke.js "$(ls dist/*.exe | grep -v Setup)" ${{ matrix.edition }} --time; done
@@ -29,8 +34,3 @@ jobs:
           Start-Process -Wait -FilePath (Get-Item 'dist/*Setup.exe').FullName -ArgumentList '/S'
           node tests/smoke.js "$env:LOCALAPPDATA/Programs/nero-tweaks-${{ matrix.edition }}/Nero tweaks.exe" ${{ matrix.edition }}
           exit $LASTEXITCODE
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ${{ matrix.edition }}
-          path: dist/*.exe
-          retention-days: 7
