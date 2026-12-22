@@ -50,6 +50,17 @@
 <div class="two"><div class="card"><h3>What gets changed</h3><div class="bl" data-list="aim"></div></div>
 <div class="card"><h3>Check these too</h3><div class="ftips" style="grid-template-columns:minmax(0,1fr)"><div><span>Mouse report rate</span><b>1000 Hz</b><small>Set it in your mouse's own app. <a href="#devices">Test your mouse</a> to see what it runs at now.</small></div><div><span>DPI</span><b>400, 800 or 1600</b><small>Change speed with the sensitivity in the game, not the DPI.</small></div><div><span>Frame rate</span><b>As high as you can</b><small>More FPS means your aim shows up on screen sooner. See the Fortnite tab.</small></div><div><span>NVIDIA Reflex</span><b>On + Boost</b><small>In Fortnite video settings, NVIDIA cards only.</small></div></div></div></div>
 <div class="card"><h3>About bloom and shot registration</h3><p>Bloom (the random spread of shots) and whether a hit counts are decided by the game's servers. No Windows tweak can change them, and apps that say they reduce bloom are selling something that does nothing. What you can control is a clean, fast mouse signal and a stable ping, and this page and Network take care of that.</p></div></section>
+<section id="v-train" hidden><div class="head"><h2>Aim trainer</h2><p id="atsens"></p></div>
+<div class="card"><div class="row" id="atm"><button data-am="grid">Grid</button><button data-am="flick">Flick</button><button data-am="track">Tracking</button></div><p id="atd"></p>
+<div style="position:relative"><canvas id="atc" aria-label="Aim trainer"></canvas><span id="atl" class="num"></span></div>
+<div class="row"><button class="main" id="atgo">Start</button><label>Length <select id="ats"><option value="30">30 seconds</option><option value="60">60 seconds</option></select></label><span style="color:var(--mut)">Press Esc to stop.</span></div></div>
+<div class="card"><h3>Your rounds</h3><p id="atb"></p><div class="bars" id="ath"></div></div></section>
+<section id="v-sfind" hidden><div class="head"><h2>Sensitivity finder</h2><p>Five short rounds with different sensitivities around your own, in random order. You are not told which one you play.</p></div>
+<div class="hero"><p>Takes about two minutes. Your own sensitivity feels best at first because you are used to it, so run the test on a few different days before you change anything.</p><div class="row"><button class="main" id="sfgo">Start test</button><a href="#d-sens" style="padding:10px 0">Change game, sens or DPI</a></div></div>
+<div class="card" id="sfr" hidden><span class="kick">Sens to try</span><div><span class="dbig" id="sfv"></span></div><p id="sfu"></p><div class="bars" id="sfl"></div><p style="font-size:14px">Hits a minute and accuracy for each round.</p><div class="row"><button id="sfuse">Use this sens</button></div></div></section>
+<section id="v-dpic" hidden><div class="head"><h2>Mouse check</h2><p>Measures the real DPI of your mouse and how often it reports.</p></div>
+<div class="two"><div class="card"><h3>DPI</h3><p>Lay a ruler next to the mouse. Hold the left button in the box, move the mouse straight to the side for the distance below, then let go.</p><label>Distance <select id="dpicm"><option value="5">5 cm</option><option value="10" selected>10 cm</option><option value="20">20 cm</option></select></label><div id="dpib"><div class="num" style="font-size:44px" id="dpin">–</div><p id="dpir">Hold here and move</p></div></div>
+<div class="card"><h3>Report rate</h3><p>How many times a second the mouse tells Windows where it is. 1000 Hz is good for games.</p><div class="row"><a class="main btnl" href="#devices">Test report rate</a></div></div></div></section>
 <section id="v-pad" hidden><div class="head"><h2>Controller</h2><p>Plug in your controller and press any button. Everything you press shows up live.</p></div>
 <div class="card"><div class="row" style="justify-content:space-between"><div class="row" id="pstyle"><button data-ps="x">Xbox</button><button data-ps="p">PlayStation</button></div><span class="chip" id="pstat">Waiting for a controller</span></div>
 <div class="padv"><img id="pimg" alt="Your controller" hidden><svg id="psvg" viewBox="0 0 400 260" aria-hidden="true"></svg></div><div class="pbtns" id="pbtns"></div>
@@ -167,5 +178,5 @@
 <div class="card"><h3>Removed apps</h3><ul id="rml"></ul></div><div class="card"><h3>History</h3><ul id="log"></ul></div></div></section>
 
 </main><div id="foot"><p id="ft"></p><button id="undo">Undo selection</button><button class="main" id="go">Apply</button></div></div></div><div id="msg" role="status"></div>
-<script src="pc.js"></script><script src="setup.js"></script><script src="games.js"></script><script src="app.js"></script></body></html>
+<script src="pc.js"></script><script src="setup.js"></script><script src="games.js"></script><script src="aim.js"></script><script src="app.js"></script></body></html>
 

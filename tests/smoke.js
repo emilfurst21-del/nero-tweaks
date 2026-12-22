@@ -28,6 +28,7 @@ const until = async (what, f, ms = 90000) => {
       const d = JSON.parse(m.data);
       if (d.id) { wait.get(d.id)(d); wait.delete(d.id); }
       else if (d.method === 'Runtime.exceptionThrown') problems.push(d.params.exceptionDetails.exception?.description || d.params.exceptionDetails.text);
+      else if (d.method === 'Runtime.consoleAPICalled' && d.params.type === 'assert') problems.push('assert: ' + d.params.args.map((a) => a.value).join(' '));
       else if (d.method === 'Log.entryAdded' && d.params.entry.level === 'error') problems.push(d.params.entry.text + ' ' + (d.params.entry.url || ''));
     };
     const send = (method, params = {}) => new Promise((ok) => { wait.set(++id, ok); ws.send(JSON.stringify({ id, method, params })); });
@@ -51,7 +52,7 @@ const until = async (what, f, ms = 90000) => {
 
     // every page opens, and the locks match the edition
     await sleep(500);
-    const pages = ['dashboard', 'fortnite', 'aim', 'play', 'boost', 'tweaks', 't-rec', 't-perf', 't-input', 't-gpu', 't-cpu', 't-privacy', 't-debloat', 't-adv', 'network', 'devices', 'd-sens', 'd-pad', 'check', 'cleanup', 'c-mem', 'c-store', 'c-start', 'c-proc', 'restore', 'settings'];
+    const pages = ['dashboard', 'fortnite', 'aim', 'a-train', 'a-find', 'a-mouse', 'play', 'boost', 'tweaks', 't-rec', 't-perf', 't-input', 't-gpu', 't-cpu', 't-privacy', 't-debloat', 't-adv', 'network', 'devices', 'd-sens', 'd-pad', 'check', 'cleanup', 'c-mem', 'c-store', 'c-start', 'c-proc', 'restore', 'settings'];
     let locked = 0;
     for (const p of pages) {
       await js(`location.hash='${p}'`); await sleep(150); if (win) await idle();
@@ -155,6 +156,14 @@ const until = async (what, f, ms = 90000) => {
       await click('cgo'); await click('cgo');
       assert(!fs.existsSync(path.join(dumps, 'old.dmp')), 'crash dump is deleted');
       assert(fs.existsSync(path.join(keep, 'mine.txt')), 'files behind a linked folder are left alone');
+
+      // Aim trainer: a real click locks the mouse, shots are counted, leaving stops the round
+      await js(`location.hash='a-train'`); await sleep(400); await send('Page.bringToFront');
+      const at = await js(`(()=>{const b=document.getElementById('atgo');b.scrollIntoView({block:'center'});const r=b.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()`);
+      const press = async () => { for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, ...at, button: 'left', clickCount: 1 }); };
+      await press(); await sleep(1500);
+      if (await js(`document.pointerLockElement?.id==='atc'`)) { await press(); await sleep(300); assert.match(await text('atl'), /^\d+ s · 0 hits · 0%$/, 'trainer runs'); await js(`location.hash='aim'`); await sleep(500); assert(await js(`!document.pointerLockElement`), 'leaving the page frees the mouse'); console.log('TRAINER ok'); }
+      else console.log('TRAINER mouse lock not available here:', await text('msg'));
 
       // Game profiles: a stand-in Unreal game in a stand-in Steam library, optimized and then restored
       const steam = path.join(profile, 'steam'), gdir = path.join(steam, 'steamapps/common/NeroGame'), gexe = path.join(gdir, 'NeroProj/Binaries/Win64/NeroProj-Win64-Shipping.exe'), gini = path.join(local, 'NeroProj/Saved/Config/Windows/GameUserSettings.ini');
