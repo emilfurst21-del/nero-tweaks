@@ -26,7 +26,7 @@ One code base builds three editions. Pages that are not part of an edition are v
 
 ## Install
 
-Needs 64-bit Windows 10 or 11. Each edition comes in two forms:
+Download from [Releases](https://github.com/emilfurst21-del/nero-tweaks/releases/latest). Needs 64-bit Windows 10 or 11. Each edition comes in two forms:
 
 - `Nero tweaks <edition> Setup.exe` installs for your user and starts fast. Use this one.
 - `Nero tweaks <edition>.exe` is portable. It unpacks itself on every start, so it opens slower.
