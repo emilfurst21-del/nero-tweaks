@@ -6,7 +6,7 @@
   const GPU = 'HKCU:\\Software\\Microsoft\\DirectX\\UserGpuPreferences', LAY = 'HKCU:\\Software\\Microsoft\\Windows NT\\CurrentVersion\\AppCompatFlags\\Layers', IFEO = 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Image File Execution Options\\', FSO = 'DISABLEDXMAXIMIZEDWINDOWEDMODE';
 
   // ---------- profiles ----------
-  let prof = get('nero_games', {}), sel = '', info = {};
+  let prof = get('nero_games', {}), sel = '', info = {}; const tried = new Set;
   const game = () => N.games.find(g => key(g) === sel), P = g => prof[key(g)] || {};
   const fort = g => /^fortnite$/i.test(g.id) || g.ns === 'fn';
   const keep = (g, o) => { prof[key(g)] = { ...P(g), ...o }; set('nero_games', prof); };
@@ -120,7 +120,7 @@ Remove-Item $f -EA 0;ConvertTo-Json -Compress -InputObject @($o)|Set-Content -Li
   };
 
   return {
-    draw() { drawProf(); drawFps(); }, show(v) { if (v === 'play') reread(); }, tick: follow,
+    draw() { drawProf(); drawFps(); }, show(v) { if (v === 'play') reread(); }, tick() { follow(); if (!$('v-gprof').hidden && !tried.has(sel)) { tried.add(sel); reread(); } },
     setup: () => ({ games: Object.fromEntries(Object.entries(prof).map(([k, v]) => [k, { boost: !!v.boost }])) }),
     setupLoad(o) { if (o.games && typeof o.games === 'object') { for (const [k, v] of Object.entries(o.games)) if (/^(epic|steam):[\w.-]{1,80}$/.test(k)) prof[k] = { ...prof[k], boost: v?.boost === true }; set('nero_games', prof); } },
     async restore() {

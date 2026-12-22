@@ -38,7 +38,7 @@ const until = async (what, f, ms = 90000) => {
       return result.result.value;
     };
     const text = (i) => js(`document.getElementById('${i}')?.textContent ?? ''`);
-    const idle = () => until('the app to be idle', () => js(`!/^(Reading|Applying|Restoring|Scanning|Checking|Testing|Changing|Putting|Starting|Ending|Cleaning|Clearing|Looking|Measuring|Moving|Removing|Running|Closing|Weekly)/.test(document.getElementById('ft').textContent)`));
+    const idle = () => until('the app to be idle', () => js(`!/^(Reading|Applying|Restoring|Scanning|Checking|Testing|Changing|Putting|Starting|Ending|Cleaning|Clearing|Looking|Measuring|Moving|Removing|Running|Closing|Weekly|Searching|Boosting|Launching|Measuring)/.test(document.getElementById('ft').textContent)`));
     await send('Runtime.enable'); await send('Log.enable');
 
     const win = process.platform === 'win32';
@@ -190,7 +190,7 @@ const until = async (what, f, ms = 90000) => {
       execFileSync('reg.exe', ['add', 'HKCU\\Software\\Valve\\Steam', '/v', 'SteamPath', '/d', steam, '/f']);
       if (edition !== 'normal') {
         await js(`location.hash='fortnite'`); await sleep(300); await click('gscan'); await js(`location.hash='play'`); await sleep(500); await idle();
-        assert.match(await text('gbody'), /NeroProj-Win64-Shipping\.exe/, 'game program file');
+        assert.match(await text('gbody'), /NeroProj-Win64-Shipping\.exe/, 'game program file: ' + await text('gbody') + ' / ' + await text('gpick') + ' / ' + await text('msg'));
         const G = 'HKCU\\Software\\Microsoft\\DirectX\\UserGpuPreferences', I = 'HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Image File Execution Options\\NeroProj-Win64-Shipping.exe\\PerfOptions', L = 'HKCU\\Software\\Microsoft\\Windows NT\\CurrentVersion\\AppCompatFlags\\Layers';
         const raw = (k, v) => { try { return execFileSync('reg.exe', ['query', k, '/v', v], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch { return ''; } }, gp = async (k) => { await js(`document.querySelector('#gbody [data-gp=${k}]').click()`); await sleep(300); await idle(); };
         await click('gall'); assert.match(raw(G, gexe), /GpuPreference=2/, 'graphics card: ' + await text('msg')); assert.equal(reg(I, 'CpuPriorityClass'), '0x3', 'priority');
