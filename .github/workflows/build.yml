@@ -23,8 +23,12 @@ jobs:
       - name: Startup time (portable, three launches)
         shell: bash
         run: for i in 1 2 3; do node tests/smoke.js "$(ls dist/*.exe | grep -v Setup)" ${{ matrix.edition }} --time; done
-      - name: Smoke test
-        run: node tests/smoke.js "dist/win-unpacked/Nero tweaks.exe" ${{ matrix.edition }}
+      - name: Install and test every page, Apply and Restore
+        shell: pwsh
+        run: |
+          Start-Process -Wait -FilePath (Get-Item 'dist/*Setup.exe').FullName -ArgumentList '/S'
+          node tests/smoke.js "$env:LOCALAPPDATA/Programs/nero-tweaks-${{ matrix.edition }}/Nero tweaks.exe" ${{ matrix.edition }}
+          exit $LASTEXITCODE
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.edition }}

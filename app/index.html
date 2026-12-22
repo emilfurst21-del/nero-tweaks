@@ -1,10 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Nero tweaks</title>
-<meta name="claude:search" content="Nero tweaks is a black and white Windows gaming optimizer with falling stars in the background. It sets Fortnite to the best settings for FPS, shows an estimated FPS boost and your own FPS before and after, and has a one-click Max FPS mode in Ultimate. It has Windows tweaks, Game Boost, a ping stabilizer, a controller tester for Xbox and PlayStation controllers, a sensitivity calculator, clean up and restore.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script type="application/json" id="claude-artifacts-manifest">{"permissions":["full-access","overlay","shortcuts","menu-bar"]}</script>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="styles.css">
 </head><body>
 <canvas id="stars" aria-hidden="true"></canvas><div id="app"><div id="side"><div id="brand0" class="nb"><img src="logo.png" alt="" width="34" height="34"><div><b>NERO TWEAKS</b><small id="edn">PC optimizer</small></div></div><nav id="nav"></nav>
@@ -13,7 +11,7 @@
 <a id="edcard" href="#account"><img src="logo.png" alt=""><div><b id="edcn">Ultimate</b><span>Active</span></div></a>
 <div id="who"><i></i><div><b id="wb">Preview</b><span id="ws">Not connected</span></div></div></div>
 <div id="right"><div id="top"><strong class="crumb"><span id="ttl"></span></strong><div class="srch"><input type="search" id="sq" placeholder="Search tweaks and pages" aria-label="Search tweaks and pages" autocomplete="off"><kbd>Ctrl K</kbd><div id="sres" hidden></div></div><span class="chip" id="tboost" hidden>FPS Boost on</span><span class="chip off" id="cs">Preview</span></div><main>
-<div id="ban"><div><b id="bt">Preview</b><p id="bp">You are looking at sample data. Install the app to see and change your PC.</p></div><button class="main" id="bb" hidden></button></div>
+<div id="ban"><div><b id="bt">Preview</b><p id="bp">You are looking at sample data.</p></div><button class="main" id="bb" hidden></button></div>
 
 <nav id="chips" aria-label="Sections" hidden></nav>
 <section id="v-dashboard">
@@ -62,7 +60,7 @@
 <section id="v-sysinfo" hidden><div class="head"><h2>System info</h2><p>Read from this PC.</p></div><div class="si" id="sinfo"></div></section>
 <section id="v-account" hidden><div class="head"><h2>Account</h2><p>Your edition of Nero tweaks and how it is connected to this PC.</p></div>
 <div class="dh" style="grid-template-columns:auto minmax(0,1fr)"><img src="logo.png" alt="Nero tweaks logo" width="96" height="96" style="border-radius:20px;box-shadow:0 0 40px #b8b8b866"><div style="display:grid;gap:6px"><span class="kick">Edition</span><div class="dbig" id="acn" style="font-size:40px">Ultimate</div><p id="acs"></p></div></div>
-<div class="card" id="acbuy"><h3>Want more?</h3><p id="acbt"></p><div class="row"><a class="main" href="https://github.com/emilfurst21-del/nero-tweaks" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:10px">See editions and prices</a></div></div>
+<div class="card" id="acbuy"><h3>Want more?</h3><p id="acbt"></p><div class="row"><a class="main" id="shop" href="#account" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:10px">See editions and prices</a></div></div>
 <div class="card" id="acsel"><h3>Change edition</h3><p>Only in this preview. Each .exe is locked to its own edition.</p><div class="row"><button data-ed="normal">Normal</button><button data-ed="pro">Pro</button><button data-ed="ultimate">Ultimate</button></div></div></section>
 
 <section id="v-boost" hidden><div class="head"><h2>FPS Boost</h2><p>Turn it on before you launch, and off when you are done. It closes background apps to free memory and processor time, and opens the ones you use again when you end it.</p></div>
@@ -107,7 +105,7 @@
 <section id="v-crosshair" hidden><div class="head"><h2>Crosshair</h2><p>Design your own crosshair and show it on top of the game. It is a picture on your screen, so it never touches the game.</p></div>
 <div class="xh"><div style="display:grid;gap:12px"><div class="xhs" aria-label="Crosshair preview"><svg id="xhp" viewBox="-60 -60 120 120" aria-hidden="true"></svg></div>
 <div class="row"><button class="main" id="xhon">Show on screen</button><span id="xhnote" style="color:var(--mut)"></span></div>
-<div class="card"><h3>Good to know</h3><p>Set Fortnite's window mode to Windowed Fullscreen, or the crosshair is hidden under the game. Press Ctrl+Shift+X to hide it again, or use the Nero tweaks icon in the system tray. Some tournaments don't allow crosshair overlays, so check the rules.</p></div></div>
+<div class="card"><h3>Good to know</h3><p>Set Fortnite's window mode to Windowed Fullscreen, or the crosshair is hidden under the game. Press Ctrl+Shift+X to hide it again. Some tournaments don't allow crosshair overlays, so check the rules.</p></div></div>
 <div class="card"><div class="ctl"><label for="xs">Style</label><select id="xs"><option value="cross">Cross</option><option value="t">T shape</option><option value="dot">Dot</option><option value="circle">Circle</option><option value="circross">Circle and cross</option></select></div>
 <div class="ctl"><label for="xc">Color</label><input type="color" id="xc" value="#00ff88"></div>
 <div class="ctl"><label for="xl">Length <b id="xlv"></b></label><input type="range" id="xl" min="2" max="40" value="10"></div>
@@ -144,7 +142,7 @@
 <div class="stage"><div class="devs"><div id="kb" role="img" aria-label="Keyboard that lights up as you press keys"></div><svg id="ms" viewBox="0 0 160 270" role="img" aria-label="Mouse that lights up when you click"><path fill="#181818" d="M80 6c42 0 62 30 64 82 2 40 8 66 4 102-4 46-32 74-68 74s-64-28-68-74c-4-36 2-62 4-102C18 36 38 6 80 6z"/><path fill="#0f0f0f" d="M14 170c0 60 28 94 66 94s66-34 66-94c-18 34-40 44-66 44s-48-10-66-44z"/><path id="m0" fill="#242424" d="M75 10C42 12 24 38 22 88l-1 26c18-8 34-11 54-11z"/><path id="m2" fill="#242424" d="M85 10c33 2 51 28 53 78l1 26c-18-8-34-11-54-11z"/><rect id="m1" x="71" y="36" width="18" height="44" rx="9" fill="var(--glow)"/><rect id="m4" x="10" y="120" width="11" height="30" rx="5" fill="#242424"/><rect id="m3" x="9" y="156" width="11" height="30" rx="5" fill="#242424"/><path fill="none" style="stroke:var(--glow);stroke-width:4" d="M34 226c12 16 28 24 46 24s34-8 46-24"/></svg>
 
 </div>
-<div class="light"><div class="sw"></div><label for="bri" style="font-size:14px;color:var(--mut)">Glow</label><input type="range" id="bri" min="10" max="100" value="70"></div></div>
+<div class="light"><div class="dots"></div><label for="bri" style="font-size:14px;color:var(--mut)">Glow</label><input type="range" id="bri" min="10" max="100" value="70"></div></div>
 <div class="two"><div class="card"><h3>Mouse report rate</h3><p>Move the mouse in fast circles inside the box.</p><div id="area" style="background:#0a0a0a;border:1px dashed var(--edge);border-radius:12px;padding:16px;min-height:150px"><div class="num"><span id="hz">–</span> <small>Hz</small></div><div class="live"><p id="hzt">Waiting for your mouse</p><div id="bars" aria-hidden="true"></div><p id="pk">Highest: –</p></div></div>
 <label for="brand">Change it in your mouse software</label><select id="brand"></select><ol id="bs"></ol></div>
 <div class="card" style="grid-column:1/-1"><h3>Tune mouse and keyboard</h3><p>Settings that make Windows pass on your clicks and key presses without delay. Real polling rate overclocking needs unsigned drivers that anti-cheat can flag, so Nero tweaks doesn't do it.</p><div class="row"><button class="main" data-bundle="kbm">Tune mouse and keyboard</button><span class="bn" data-for="kbm" style="color:var(--mut)"></span></div><div class="bl" data-list="kbm"></div></div>

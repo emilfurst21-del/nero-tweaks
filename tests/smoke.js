@@ -2,7 +2,7 @@
 //   node tests/smoke.js <path to exe> <edition> [--time]
 // --time only measures startup. On Windows the full run changes real settings and puts them back.
 const { spawn, execFileSync } = require('child_process');
-const assert = require('assert');
+const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path');
 
 const [exe, edition, flag] = process.argv.slice(2);
 const PORT = 9300 + Math.floor(Math.random() * 500);
@@ -13,9 +13,10 @@ const until = async (what, f, ms = 90000) => {
 };
 
 (async () => {
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'nero-test-'));
   const t0 = Date.now();
   const extra = exe.endsWith('.exe') && !/electron\.exe$/i.test(exe) ? [] : ['.'];
-  const app = spawn(exe, [...extra, `--remote-debugging-port=${PORT}`], { stdio: 'ignore' });
+  const app = spawn(exe, [...extra, `--remote-debugging-port=${PORT}`, `--user-data-dir=${profile}`], { stdio: 'ignore' });
   let ws, id = 0;
   try {
     const page = await until('the window', () => fetch(`http://127.0.0.1:${PORT}/json`).then((r) => r.json()).then((l) => l.find((x) => x.type === 'page' && /index\.html/.test(x.url)), () => null));
