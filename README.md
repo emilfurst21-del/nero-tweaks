@@ -4,6 +4,22 @@
 
 A Windows app that tunes a PC for games. It changes documented Windows settings, shows what each one does, and can put every value back.
 
+![The Nero tweaks dashboard](docs/dashboard.png)
+
+## Download
+
+Needs 64-bit Windows 10 or 11.
+
+| Edition | Installer (recommended) | Portable |
+|---|---|---|
+| Normal | [Download](https://github.com/emilfurst21-del/nero-tweaks/releases/latest/download/Nero.tweaks.Normal.Setup.exe) | [Download](https://github.com/emilfurst21-del/nero-tweaks/releases/latest/download/Nero.tweaks.Normal.exe) |
+| Pro | [Download](https://github.com/emilfurst21-del/nero-tweaks/releases/latest/download/Nero.tweaks.Pro.Setup.exe) | [Download](https://github.com/emilfurst21-del/nero-tweaks/releases/latest/download/Nero.tweaks.Pro.exe) |
+| Ultimate | [Download](https://github.com/emilfurst21-del/nero-tweaks/releases/latest/download/Nero.tweaks.Ultimate.Setup.exe) | [Download](https://github.com/emilfurst21-del/nero-tweaks/releases/latest/download/Nero.tweaks.Ultimate.exe) |
+
+The installer sets the app up for your user and starts fast. The portable file needs no install, but it unpacks itself on every start, so it opens slower.
+
+The files are not code signed, so Windows SmartScreen warns the first time. Choose **More info**, then **Run anyway**. All versions are on the [Releases](https://github.com/emilfurst21-del/nero-tweaks/releases) page.
+
 ## What it does
 
 - **Fortnite**: reads your graphics settings, applies an FPS profile and keeps a copy of your own.
@@ -14,6 +30,10 @@ A Windows app that tunes a PC for games. It changes documented Windows settings,
 - **Clean up**: temp files, shader caches, startup apps and running programs.
 - **Restore**: puts back the original values and makes Windows restore points.
 
+| Tweaks | Clean up |
+|---|---|
+| ![Tweaks page with a switch for each Windows setting](docs/tweaks.png) | ![Clean up page with the size of each kind of leftover file](docs/cleanup.png) |
+
 ## Editions
 
 One code base builds three editions. Pages that are not part of an edition are visible but locked.
@@ -23,15 +43,6 @@ One code base builds three editions. Pages that are not part of an edition are v
 | Fortnite, Game Boost, basic tweaks, clean up, restore | Yes | Yes | Yes |
 | Network, input, CPU and GPU tuning, startup apps, debloat | | Yes | Yes |
 | Advanced tweaks, services, controller, Max FPS mode | | | Yes |
-
-## Install
-
-Download from [Releases](https://github.com/emilfurst21-del/nero-tweaks/releases/latest). Needs 64-bit Windows 10 or 11. Each edition comes in two forms:
-
-- `Nero tweaks <edition> Setup.exe` installs for your user and starts fast. Use this one.
-- `Nero tweaks <edition>.exe` is portable. It unpacks itself on every start, so it opens slower.
-
-The builds are not code signed, so Windows SmartScreen warns the first time.
 
 ## Run from source
 
