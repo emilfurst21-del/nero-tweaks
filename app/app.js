@@ -127,7 +127,8 @@ const SHOP='https://github.com/emilfurst21-del/nero-tweaks';
 let tm;const say=t=>{$('msg').textContent=t;clearTimeout(tm);tm=setTimeout(()=>$('msg').textContent='',6000)};
 const HI='8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c',BAL='381b4222-f694-41f0-9685-ff5b260df2ae',DIR='~/GamingTweaks',FILE=DIR+'/backup.json',GU=/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/ig;
 let dt=null,live=false,home='',kid=null,loading=new Set;
-const proc=(cmd,args,tick)=>new Promise((ok,no)=>{let out='',end=false;const p=dt.childProcess.spawn(cmd,args),fin=c=>{if(!end){end=true;ok({code:c,out})}},add=c=>{out+=c;tick?.(out)};kid=p;p.stdout.on('data',add);p.stderr.on('data',add);p.on('close',fin);p.on('exit',c=>setTimeout(fin,400,c));p.on('error',e=>{if(!end){end=true;no(e)}})}),
+const proc=(cmd,args,tick)=>new Promise((ok,no)=>{let out='',end=false;const p=dt.childProcess.spawn(cmd,args),fin=c=>{if(!end){end=true;ok({code:c,out})}},add=c=>{out+=c;tick?.(out)};if(tick)kid=p; // only tests that show live output can be stopped
+ p.stdout.on('data',add);p.stderr.on('data',add);p.on('close',fin);p.on('exit',c=>setTimeout(fin,400,c));p.on('error',e=>{if(!end){end=true;no(e)}})}),
 pool=async(l,n,f)=>{const q=[...l];await Promise.all(Array.from({length:n},async()=>{while(q.length)await f(q.shift())}))},
 vid=v=>v[0]+'|'+v[1],norm=(t,d)=>t==='DWORD'?Number(d)>>>0:String(d),
 win={vals:new Map,plan:'',plans:[],pw:{}},
