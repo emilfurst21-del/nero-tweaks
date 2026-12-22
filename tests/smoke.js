@@ -7,7 +7,7 @@ const assert = require('assert'), fs = require('fs'), os = require('os'), path =
 const [exe, edition, flag] = process.argv.slice(2);
 const PORT = 9300 + Math.floor(Math.random() * 500);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const until = async (what, f, ms = 90000) => {
+const until = async (what, f, ms = process.platform === 'win32' ? 90000 : 15000) => {
   for (const end = Date.now() + ms; Date.now() < end; await sleep(50)) { const v = await f(); if (v) return v; }
   throw new Error('Timed out waiting for ' + what);
 };
@@ -50,6 +50,7 @@ const until = async (what, f, ms = 90000) => {
     console.log(`TIMING ${JSON.stringify({ edition, windowMs, readyMs })}`);
     if (flag === '--time') return;
 
+    await js(`localStorage.setItem('nero_lang','en')`); if (await js(`document.documentElement.lang`) !== 'en') { await js(`location.reload()`); await sleep(1500); }
     // every page opens, and the locks match the edition
     await sleep(500);
     const pages = ['dashboard', 'fortnite', 'aim', 'a-train', 'a-find', 'a-mouse', 'play', 'boost', 'macros', 'tweaks', 't-rec', 't-perf', 't-input', 't-gpu', 't-cpu', 't-privacy', 't-debloat', 't-adv', 'network', 'devices', 'd-sens', 'd-pad', 'check', 'cleanup', 'c-mem', 'c-store', 'c-start', 'c-proc', 'restore', 'settings'];
@@ -86,6 +87,14 @@ const until = async (what, f, ms = 90000) => {
     if (!win) assert.equal(got.includes('natt'), edition !== 'normal', 'a setup file does not unlock tweaks');
     assert.equal(await js(`document.getElementById('bgcol').value+document.getElementById('bgdim').value`), '#10203095', 'bad colors are ignored and numbers stay in range');
     await load({ app: 'nero-tweaks', v: 1, tweaks: JSON.parse(had) }); await js(`document.getElementById('bgreset').click()`);
+
+    // Swedish: every page is translated, search finds Swedish words, and English comes back
+    await js(`localStorage.setItem('nero_lang','sv');location.reload()`); await sleep(1500); await until('the page in Swedish', () => js(`document.documentElement.lang==='sv'&&document.readyState==='complete'`)); if (win) await until('the PC to be read', async () => /^(Connected|Ansluten)$/.test(await text('wb')) && !/^(Reading|Läser)/.test(await text('ft')));
+    const left = new Set();
+    for (const p of pages) { await js(`location.hash='${p}'`); await sleep(120); for (const t of await js(`(()=>{const w=document.createTreeWalker(document.querySelector('main'),4),o=[];while(w.nextNode()){const n=w.currentNode,t=n.data.replace(/\\s+/g,' ').trim();if(t&&!n.parentElement.closest('pre,script'))o.push(t)}return o})()`)) if (/\b(the|your|with|this|and|not|when|from)\b/i.test(t) && !/[åäö]/i.test(t)) left.add(t); }
+    assert.equal([...left].join('\n'), '', 'texts without a Swedish version:\n' + [...left].join('\n'));
+    await js(`(()=>{const s=document.getElementById('sq');s.value='musacceleration';s.dispatchEvent(new Event('input'))})()`); assert.match(await text('sres'), /Ingen musacceleration/, 'search in Swedish');
+    await js(`localStorage.setItem('nero_lang','en');location.reload()`); await sleep(1500); await until('the page in English', () => js(`document.documentElement.lang==='en'&&document.readyState==='complete'`)); if (win) await until('the PC to be read', async () => (await text('wb')) === 'Connected' && !/^Reading/.test(await text('ft')));
 
     if (win) {
       const reg = (k, v) => { try { return execFileSync('reg.exe', ['query', k, '/v', v], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).match(/REG_\w+\s+(\S+)/)[1]; } catch { return null; } };
@@ -192,12 +201,12 @@ const until = async (what, f, ms = 90000) => {
         await js(`location.hash='fortnite'`); await sleep(300); await click('gscan'); await js(`location.hash='play'`); await sleep(500); await idle();
         assert.match(await text('gbody'), /NeroProj-Win64-Shipping\.exe/, 'game program file: ' + await text('gbody') + ' / ' + await text('gpick') + ' / ' + await text('msg'));
         const G = 'HKCU\\Software\\Microsoft\\DirectX\\UserGpuPreferences', I = 'HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Image File Execution Options\\NeroProj-Win64-Shipping.exe\\PerfOptions', L = 'HKCU\\Software\\Microsoft\\Windows NT\\CurrentVersion\\AppCompatFlags\\Layers';
-        const raw = (k, v) => { try { return execFileSync('reg.exe', ['query', k, '/v', v], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch { return ''; } }, gp = async (k) => { await js(`document.querySelector('#gbody [data-gp=${k}]').click()`); await sleep(300); await idle(); };
-        await click('gall'); assert.match(raw(G, gexe), /GpuPreference=2/, 'graphics card: ' + await text('msg')); assert.equal(reg(I, 'CpuPriorityClass'), '0x3', 'priority');
-        await gp('fso'); assert.match(raw(L, gexe), /DISABLEDXMAXIMIZEDWINDOWEDMODE/, 'fullscreen fix');
+        const raw = (k) => { try { return execFileSync('reg.exe', ['query', k], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).split(/\r?\n/).filter((l) => l.includes('NeroProj-Win64-Shipping.exe')).join(); } catch { return ''; } }, gp = async (k) => { await js(`document.querySelector('#gbody [data-gp=${k}]').click()`); await sleep(300); await idle(); };
+        await click('gall'); assert.match(raw(G), /GpuPreference=2/, 'graphics card: ' + await text('msg')); assert.equal(reg(I, 'CpuPriorityClass'), '0x3', 'priority');
+        await gp('fso'); assert.match(raw(L), /DISABLEDXMAXIMIZEDWINDOWEDMODE/, 'fullscreen fix');
         await gp('max'); const g2 = fs.readFileSync(gini, 'latin1'); assert.match(g2, /ShadowQuality=0\r\n/); assert.match(g2, /ResolutionQuality=100/); assert.match(g2, /bUseVSync=False/);
         await js(`location.hash='restore'`); await sleep(200); await click('rest');
-        assert.equal(fs.readFileSync(gini, 'latin1'), gtext, 'game file restored'); assert.equal(raw(G, gexe) + raw(L, gexe), '', 'game settings restored'); assert.equal(reg(I, 'CpuPriorityClass'), null, 'priority restored');
+        assert.equal(fs.readFileSync(gini, 'latin1'), gtext, 'game file restored'); assert.equal(raw(G) + raw(L), '', 'game settings restored'); assert.equal(reg(I, 'CpuPriorityClass'), null, 'priority restored');
 
         // FPS: a browser animation drawn through DirectX on the processor stands in for a game
         const edge = ['C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe', 'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe'].find(fs.existsSync);

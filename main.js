@@ -18,7 +18,7 @@ function create() {
   });
   win.loadFile(path.join(__dirname, 'app', 'index.html'));
   win.webContents.setWindowOpenHandler(({ url }) => { openLink(url); return { action: 'deny' }; });
-  win.webContents.on('will-navigate', (e, url) => { e.preventDefault(); openLink(url); });
+  win.webContents.on('will-navigate', (e, url) => { if (url.split('#')[0] === win.webContents.getURL().split('#')[0]) return; e.preventDefault(); openLink(url); });
   win.on('closed', () => { helper?.kill(); win = null; for (const p of procs.values()) p.kill(); procs.clear(); });
 }
 
