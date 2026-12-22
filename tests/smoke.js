@@ -52,7 +52,7 @@ const until = async (what, f, ms = 90000) => {
 
     // every page opens, and the locks match the edition
     await sleep(500);
-    const pages = ['dashboard', 'fortnite', 'aim', 'a-train', 'a-find', 'a-mouse', 'play', 'boost', 'tweaks', 't-rec', 't-perf', 't-input', 't-gpu', 't-cpu', 't-privacy', 't-debloat', 't-adv', 'network', 'devices', 'd-sens', 'd-pad', 'check', 'cleanup', 'c-mem', 'c-store', 'c-start', 'c-proc', 'restore', 'settings'];
+    const pages = ['dashboard', 'fortnite', 'aim', 'a-train', 'a-find', 'a-mouse', 'play', 'boost', 'macros', 'tweaks', 't-rec', 't-perf', 't-input', 't-gpu', 't-cpu', 't-privacy', 't-debloat', 't-adv', 'network', 'devices', 'd-sens', 'd-pad', 'check', 'cleanup', 'c-mem', 'c-store', 'c-start', 'c-proc', 'restore', 'settings'];
     let locked = 0;
     for (const p of pages) {
       await js(`location.hash='${p}'`); await sleep(150); if (win) await idle();
@@ -60,7 +60,7 @@ const until = async (what, f, ms = 90000) => {
       assert(p === 'dashboard' || await js(`document.getElementById('v-dashboard').hidden`), `${p} opens the dashboard instead`);
       if (await js(`!!document.querySelector('main>section.locked:not([hidden])')`)) locked++;
     }
-    assert.equal(locked, { normal: 12, pro: 2, ultimate: 0 }[edition], 'locked pages');
+    assert.equal(locked, { normal: 13, pro: 3, ultimate: 0 }[edition], 'locked pages');
     assert.equal(await js(`document.title`), 'Nero tweaks ' + edition[0].toUpperCase() + edition.slice(1));
 
     // one logo everywhere
@@ -164,6 +164,22 @@ const until = async (what, f, ms = 90000) => {
       await press(); await sleep(1500);
       if (await js(`document.pointerLockElement?.id==='atc'`)) { await press(); await sleep(300); assert.match(await text('atl'), /^\d+ s · 0 hits · 0%$/, 'trainer runs'); await js(`location.hash='aim'`); await sleep(500); assert(await js(`!document.pointerLockElement`), 'leaving the page frees the mouse'); console.log('TRAINER ok'); }
       else console.log('TRAINER mouse lock not available here:', await text('msg'));
+
+      // Macros: a trigger pressed by another program plays, F10 stops, and everything is off until switched on
+      if (edition === 'ultimate') {
+        const vk = (c) => execFileSync('powershell.exe', ['-NoProfile', '-Command', `Add-Type -Name K -Namespace W -MemberDefinition '[DllImport("user32.dll")]public static extern void keybd_event(byte v,byte s,uint f,System.IntPtr e);[DllImport("user32.dll")]public static extern uint MapVirtualKey(uint c,uint t);';$s=[W.K]::MapVirtualKey(${c},0);[W.K]::keybd_event(${c},$s,0,[IntPtr]::Zero);Start-Sleep -Milliseconds 400;[W.K]::keybd_event(${c},$s,2,[IntPtr]::Zero)`]);
+        await js(`location.hash='macros'`); await sleep(300);
+        await load({ app: 'nero-tweaks', macros: [{ id: 'mtest1', name: 'T', on: true, trig: 'F8', mode: 'hold', gap: 30, steps: [{ t: 'press', c: 'KeyK', a: 'tap', h: 10 }, { t: 'evil', x: 1 }] }, { id: 'bad id!', trig: 'F9', steps: [] }] });
+        assert.deepEqual(await js(`JSON.parse(localStorage.nero_macros).list.map(m=>[m.on,m.trig,m.steps.length])`), [[false, 'F8', 1], [false, '', 0]], 'shared macros arrive switched off and checked');
+        await js(`location.hash='macros'`); await sleep(300); await js(`window.K=0;window.addEventListener('keydown',e=>{if(e.code==='KeyK')K++});desktop.macros.on(l=>(window.ML??=[]).push(l))`);
+        await js(`document.querySelector('#mlist [data-m=on]').click();document.getElementById('mon').click()`);
+        await until('macros to be on', async () => (await text('mst')) === 'On', 15000).catch(async () => assert.fail('macros: ' + await text('mst') + ' / ' + await text('msg')));
+        vk(0x77); await sleep(500); const ml = await js(`window.ML||[]`); console.log('MACRO', ml.join('; '), '| keys seen by the page:', await js('K'));
+        assert(ml.includes('run mtest1') && ml.includes('end mtest1'), 'the trigger plays the macro and letting go ends it');
+        vk(0x78); await sleep(300); assert.equal(await text('mst'), 'Paused', 'F9 pauses'); vk(0x78); await sleep(300); assert.equal(await text('mst'), 'On', 'F9 goes on');
+        vk(0x79); await sleep(300); assert.equal(await text('mst'), 'Off', 'F10 stops');
+        assert(await js(`document.getElementById('mpres').hidden`), 'Fortnite presets need the warning first');
+      }
 
       // Game profiles: a stand-in Unreal game in a stand-in Steam library, optimized and then restored
       const steam = path.join(profile, 'steam'), gdir = path.join(steam, 'steamapps/common/NeroGame'), gexe = path.join(gdir, 'NeroProj/Binaries/Win64/NeroProj-Win64-Shipping.exe'), gini = path.join(local, 'NeroProj/Saved/Config/Windows/GameUserSettings.ini');

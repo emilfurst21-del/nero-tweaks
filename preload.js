@@ -27,6 +27,7 @@ contextBridge.exposeInMainWorld('desktop', {
     mkdir: (p, o) => file('mkdir', p, o),
   },
   latest: () => ask('latest'),
+  macros: { send: lines => ask('macros', lines), on: f => ipcRenderer.on('macro', (e, line) => f(line)) },
   disk: { exes: (p, n) => ask('exes', p, n), walk: p => ask('walk', p), oldDownloads: days => ask('oldDownloads', days), trashDownloads: names => ask('trashDownloads', names) },
   shell: { showItemInFolder: p => ipcRenderer.invoke('show', p) },
 });

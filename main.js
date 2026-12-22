@@ -5,7 +5,7 @@ const { edition } = require('./package.json');
 const inHome = p => p.startsWith('~') ? path.join(os.homedir(), p.slice(1)) : path.isAbsolute(p) ? p : path.join(os.homedir(), p);
 const openLink = url => { if (url.startsWith('https://')) shell.openExternal(url); };
 const procs = new Map;
-let win;
+let win, helper;
 
 function create() {
   win = new BrowserWindow({
@@ -19,7 +19,7 @@ function create() {
   win.loadFile(path.join(__dirname, 'app', 'index.html'));
   win.webContents.setWindowOpenHandler(({ url }) => { openLink(url); return { action: 'deny' }; });
   win.webContents.on('will-navigate', (e, url) => { e.preventDefault(); openLink(url); });
-  win.on('closed', () => { win = null; for (const p of procs.values()) p.kill(); procs.clear(); });
+  win.on('closed', () => { helper?.kill(); win = null; for (const p of procs.values()) p.kill(); procs.clear(); });
 }
 
 // a second copy would write the same backup file, so bring the first one forward instead
@@ -61,6 +61,20 @@ ipcMain.handle('fs', async (e, op, p, a, b) => {
 });
 ipcMain.handle('show', (e, p) => shell.showItemInFolder(inHome(p)));
 ipcMain.handle('os', () => ({ release: os.release(), hostname: os.hostname(), homedir: os.homedir(), pid: process.pid }));
+
+// ---------- macros ----------
+ipcMain.handle('macros', async (e, lines) => {
+  if (!helper) {
+    const exe = path.join(app.isPackaged ? process.resourcesPath : path.join(__dirname, 'helper'), 'Nero tweaks input.exe');
+    if (process.platform !== 'win32' || !await fs.stat(exe).catch(() => null)) return { e: 'The macro helper is missing. Install Nero tweaks again, or check if your antivirus removed it.' };
+    const p = helper = cp.spawn(exe, [], { windowsHide: true, stdio: ['pipe', 'pipe', 'ignore'] });
+    const tell = l => { if (win && !win.isDestroyed()) win.webContents.send('macro', l); }, gone = () => { if (helper === p) { helper = null; tell('gone'); } };
+    require('readline').createInterface({ input: p.stdout }).on('line', tell);
+    p.stdin.on('error', gone); p.on('error', gone); p.on('exit', gone);
+  }
+  helper.stdin.write(lines.map(l => String(l).replace(/[\r\n]/g, '')).join('\n') + '\n');
+  return {};
+});
 
 // ---------- storage ----------
 const answer = f => async (e, ...a) => { try { return { v: await f(...a) }; } catch (err) { return { e: err.message }; } };
