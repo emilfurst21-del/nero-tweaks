@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, net, shell } = require('electron');
 const cp = require('child_process'), fs = require('fs/promises'), os = require('os'), path = require('path');
 const { edition } = require('./package.json');
 
@@ -94,6 +94,11 @@ async function walk(root) {
   return { total, skipped, files: big(files), dirs: big([...dirs].map(([p, s]) => ({ p, s }))).slice(0, 12) };
 }
 ipcMain.handle('walk', answer(walk));
+ipcMain.handle('latest', answer(async () => {
+  const r = await net.fetch('https://api.github.com/repos/emilfurst21-del/nero-tweaks/releases/latest', { credentials: 'omit' });
+  if (!r.ok) throw new Error('GitHub answered ' + r.status);
+  return { tag: String((await r.json()).tag_name), now: app.getVersion() };
+}));
 const downloads = () => app.getPath('downloads');
 ipcMain.handle('oldDownloads', answer(async days => {
   const out = [];

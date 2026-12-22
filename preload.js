@@ -26,6 +26,7 @@ contextBridge.exposeInMainWorld('desktop', {
     writeFile: (p, data, enc) => file('writeFile', p, data, enc),
     mkdir: (p, o) => file('mkdir', p, o),
   },
+  latest: () => ask('latest'),
   disk: { walk: p => ask('walk', p), oldDownloads: days => ask('oldDownloads', days), trashDownloads: names => ask('trashDownloads', names) },
   shell: { showItemInFolder: p => ipcRenderer.invoke('show', p) },
 });

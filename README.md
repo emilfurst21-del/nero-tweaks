@@ -78,7 +78,7 @@ On Windows this applies real tweaks and restores them again. GitHub Actions runs
 
 - Original values are saved in `GamingTweaks\backup.json` in your user folder before the first change.
 - Settings that affect every user go through the normal Windows admin prompt.
-- Nothing about you or your PC is collected, and the app has no server. The network page contacts Cloudflare, Google, Quad9 and Amazon addresses when you run its tests.
+- Nothing about you or your PC is collected, and the app has no server. It asks GitHub for the newest version number when it starts; you can switch that off in Settings. The network page contacts Cloudflare, Google, Quad9 and Amazon addresses when you run its tests.
 
 ## Good to know
 

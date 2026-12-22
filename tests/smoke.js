@@ -56,6 +56,7 @@ const until = async (what, f, ms = 90000) => {
     for (const p of pages) {
       await js(`location.hash='${p}'`); await sleep(150); if (win) await idle();
       assert(await js(`[...document.querySelectorAll('main>section')].some(s=>!s.hidden&&s.offsetHeight>40)`), `${p} is empty`);
+      assert(p === 'dashboard' || await js(`document.getElementById('v-dashboard').hidden`), `${p} opens the dashboard instead`);
       if (await js(`!!document.querySelector('main>section.locked:not([hidden])')`)) locked++;
     }
     assert.equal(locked, { normal: 11, pro: 2, ultimate: 0 }[edition], 'locked pages');
@@ -71,6 +72,19 @@ const until = async (what, f, ms = 90000) => {
     await js(`document.getElementById('pstars').click()`);
     assert.notEqual(await js(`document.getElementById('pstars').getAttribute('aria-checked')`), before);
     await js(`document.getElementById('pstars').click()`);
+
+    // background, setup file and update notice
+    await js(`(()=>{const c=document.getElementById('bgcol');c.value='#102030';c.oninput({target:c})})()`);
+    assert.equal(await js(`getComputedStyle(document.body).backgroundColor`), 'rgb(16, 32, 48)', 'background color');
+    const load = (o) => js(`document.getElementById('setfile').onchange({target:{value:'',files:[new File([${JSON.stringify(JSON.stringify(o))}],'s.json')]}})`);
+    await load({ app: 'other' }); assert.match(await text('msg'), /not a Nero tweaks setup file/);
+    const had = await js(`JSON.stringify(JSON.parse(localStorage.tweaks2).on)`);
+    await load({ app: 'nero-tweaks', v: 1, tweaks: ['dvr', 'natt', 'nope', '__proto__'], look: { color: 'red;x', dim: 900, stars: { on: true, amt: 2 } } });
+    const got = await js(`JSON.parse(localStorage.tweaks2).on`);
+    assert(got.includes('dvr') && !got.includes('nope') && !got.includes('__proto__'), 'setup file selects tweaks');
+    if (!win) assert.equal(got.includes('natt'), edition !== 'normal', 'a setup file does not unlock tweaks');
+    assert.equal(await js(`document.getElementById('bgcol').value+document.getElementById('bgdim').value`), '#10203095', 'bad colors are ignored and numbers stay in range');
+    await load({ app: 'nero-tweaks', v: 1, tweaks: JSON.parse(had) }); await js(`document.getElementById('bgreset').click()`);
 
     if (win) {
       const reg = (k, v) => { try { return execFileSync('reg.exe', ['query', k, '/v', v], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).match(/REG_\w+\s+(\S+)/)[1]; } catch { return null; } };

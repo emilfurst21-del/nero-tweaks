@@ -576,10 +576,10 @@ const boot=s=>{
  setInterval(()=>{if($('v-devices').hidden){ts=[];return}const a=ts;ts=[];let n=0,sum=0;for(let i=1;i<a.length;i++){const d=a[i]-a[i-1];if(d>=0&&d<=12){n++;sum+=d}}if(n<15||!sum)return;const hz=Math.round(n/sum*1000),near=[125,250,500,1000,2000,4000,8000].reduce((p,c)=>Math.abs(Math.log(c/hz))<Math.abs(Math.log(p/hz))?c:p);peak=Math.max(peak,hz);hh.push(hz);hh.shift();$('hz').textContent=hz.toLocaleString('en-US');$('hzt').textContent=`Probably set to ${near.toLocaleString('en-US')} Hz, ${(1000/near).toLocaleString('en-US')} ms between reports. Move fast for a true reading.`;$('pk').textContent=`Highest: ${peak.toLocaleString('en-US')} Hz`;const m=Math.max(...hh);[...$('bars').children].forEach((b,i)=>b.style.height=hh[i]/m*100+'%')},250);
  const mbt=(e,x)=>$('m'+e.button)?.classList.toggle('hit',x);
  ar.onpointerdown=e=>{e.preventDefault();mbt(e,true)};ar.onmousedown=e=>{e.preventDefault();mbt(e,true)};addEventListener('mouseup',e=>{if(!$('v-devices').hidden){if(e.button>2&&ar.contains(e.target))e.preventDefault();mbt(e,false)}});ar.oncontextmenu=e=>e.preventDefault();
- const N={$,Q,esc,ic,av,mb,say,log,work,ps,psAdmin,enc,q,json,load,store,proc,draw,T,by,ED,LN,RANK,launch,boostRun,readInfo,cleanRun,rec,norm,readGames,
+ const N={$,Q,esc,ic,av,mb,say,log,work,ps,psAdmin,enc,q,json,load,store,proc,draw,T,by,ED,LN,RANK,launch,boostRun,readInfo,cleanRun,allowed:t=>t.ok,rec,norm,readGames,
   friend:n=>FRIEND[n.toLowerCase()]||n,prot:g=>NEVER.test(g.n.toLowerCase())||!g.p||/^[a-z]:\\windows\\/i.test(g.p),
   get dt(){return dt},get live(){return live},get busy(){return busy},get home(){return home},get procs(){return procs},get games(){return games},set games(v){games=v},get hw(){return hw},get stats(){return stats},get act(){return act},get on(){return on},set on(v){on=v},get boost(){return boost},ST,skInit,skKick,saveST,sv,sgf,scm,sfor,sfmt,SG,sload,drawSens};
- X=(window.NX||[]).map(f=>f(N));
+ N.X=X;X.push(...(window.NX||[]).map(f=>f(N)));
  addEventListener('hashchange',show);meters();net();show();start()};
 boot();
 }
