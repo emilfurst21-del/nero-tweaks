@@ -1323,4 +1323,32 @@ Thursday | Torsdag
 Friday | Fredag
 Saturday | Lördag
 Sunday | Söndag
+Will be applied | Slås på
+Cable | Kabel
+Cable · priority § | Kabel · prioritet §
+Wi-Fi · priority § | Wi-Fi · prioritet §
+Some people use it | Används av vissa
+None of the known preinstalled apps are left. | Inga av de kända förinstallerade apparna finns kvar.
+No startup apps found. | Inga autostartappar hittades.
+Deleted files waiting in the Recycle Bin. | Raderade filer som ligger i Papperskorgen.
+Nothing to clean. | Inget att städa.
+Nothing found. | Inget hittades.
+§ files | § filer
+Games rebuild these the next time they start, which can stutter for a few minutes. | Spelen skapar dem igen nästa gång de startar, vilket kan ge hack i några minuter.
+Press Test DNS servers to read your connections. | Tryck på Testa DNS-servrar för att läsa dina anslutningar.
+§ not applied yet. Windows asks for admin permission. | § inte på ännu. Windows frågar om administratörsbehörighet.
+No drift. A deadzone of 3 to 5% in your game is enough. | Ingen drift. En dödzon på 3 till 5 % i spelet räcker.
+A little drift. Set the deadzone in your game to about §%. | Lite drift. Ställ dödzonen i spelet på ungefär § %.
+Strong drift. Set the deadzone to at least §%, and clean or repair the stick. | Stark drift. Ställ dödzonen på minst § % och rengör eller laga spaken.
+§: runs on the strong graphics card. | §: körs på det starka grafikkortet.
+§: graphics card set back. | §: grafikkortet återställt.
+§ low | § lägst
+Your PC is running hot | Din dator är varm
+Memory keeps growing | Minnet bara växer
+D-pad up | Styrkors upp
+D-pad down | Styrkors ner
+D-pad left | Styrkors vänster
+D-pad right | Styrkors höger
+Double edit | Dubbeledit
+Normal edit | Vanlig edit
 `;
