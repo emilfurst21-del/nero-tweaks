@@ -1,0 +1,32 @@
+name: Build and test
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        edition: [normal, pro, ultimate]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node build.js ${{ matrix.edition }}
+      - name: Startup time (portable, three launches)
+        shell: bash
+        run: for i in 1 2 3; do node tests/smoke.js "$(ls dist/*.exe | grep -v Setup)" ${{ matrix.edition }} --time; done
+      - name: Smoke test
+        run: node tests/smoke.js "dist/win-unpacked/Nero tweaks.exe" ${{ matrix.edition }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.edition }}
+          path: dist/*.exe
+          retention-days: 7
