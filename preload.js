@@ -14,7 +14,8 @@ const spawn = (cmd, args) => {
   ipcRenderer.invoke('spawn', id, cmd, args);
   return { stdout: { on: (e, f) => on('stdout', f) }, stderr: { on: (e, f) => on('stderr', f) }, on, kill: () => ipcRenderer.invoke('kill', id) };
 };
-const file = async (...a) => { const r = await ipcRenderer.invoke('fs', ...a); if (r.e) throw new Error(r.e); return r.v; };
+const ask = async (...a) => { const r = await ipcRenderer.invoke(...a); if (r.e) throw new Error(r.e); return r.v; };
+const file = (...a) => ask('fs', ...a);
 
 contextBridge.exposeInMainWorld('desktop', {
   platform: process.platform,
@@ -25,6 +26,7 @@ contextBridge.exposeInMainWorld('desktop', {
     writeFile: (p, data, enc) => file('writeFile', p, data, enc),
     mkdir: (p, o) => file('mkdir', p, o),
   },
+  disk: { walk: p => ask('walk', p), oldDownloads: days => ask('oldDownloads', days), trashDownloads: names => ask('trashDownloads', names) },
   shell: { showItemInFolder: p => ipcRenderer.invoke('show', p) },
 });
 

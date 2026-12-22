@@ -60,4 +60,52 @@ ipcMain.handle('fs', async (e, op, p, a, b) => {
   } catch (err) { return { e: err.message.startsWith(err.code) ? err.message : `${err.code}: ${err.message}` }; }
 });
 ipcMain.handle('show', (e, p) => shell.showItemInFolder(inHome(p)));
-ipcMain.handle('os', () => ({ release: os.release(), hostname: os.hostname(), homedir: os.homedir() }));
+ipcMain.handle('os', () => ({ release: os.release(), hostname: os.hostname(), homedir: os.homedir(), pid: process.pid }));
+
+// ---------- storage ----------
+const answer = f => async (e, ...a) => { try { return { v: await f(...a) }; } catch (err) { return { e: err.message }; } };
+// adds up a folder and keeps the largest files and folders; links are not followed
+async function walk(root) {
+  const top = path.resolve(inHome(root)), files = [], dirs = new Map, queue = [top];
+  let total = 0, skipped = 0, active = 0;
+  await new Promise(done => {
+    const next = () => {
+      if (!queue.length && !active) return done();
+      while (queue.length && active < 16) {
+        const dir = queue.pop(); active++;
+        fs.readdir(dir, { withFileTypes: true }).then(async list => {
+          for (const x of list) {
+            const p = path.join(dir, x.name);
+            if (x.isDirectory()) queue.push(p);
+            else if (x.isFile()) {
+              const s = await fs.stat(p).then(st => st.size, () => 0);
+              total += s;
+              if (s > 5e7) files.push({ p, s });
+              const parts = path.relative(top, dir).split(path.sep).filter(Boolean).slice(0, 3);
+              for (let i = 1, d = top; i <= parts.length; i++) { d = path.join(d, parts[i - 1]); dirs.set(d, (dirs.get(d) || 0) + s); }
+            }
+          }
+        }, () => { skipped++; }).finally(() => { active--; next(); });
+      }
+    };
+    next();
+  });
+  const big = l => l.sort((a, b) => b.s - a.s).slice(0, 25);
+  return { total, skipped, files: big(files), dirs: big([...dirs].map(([p, s]) => ({ p, s }))).slice(0, 12) };
+}
+ipcMain.handle('walk', answer(walk));
+const downloads = () => app.getPath('downloads');
+ipcMain.handle('oldDownloads', answer(async days => {
+  const out = [];
+  for (const x of await fs.readdir(downloads(), { withFileTypes: true })) {
+    if (!x.isFile() || x.name === 'desktop.ini') continue;
+    const s = await fs.stat(path.join(downloads(), x.name)).catch(() => null), t = s && Math.max(s.mtimeMs, s.birthtimeMs);
+    if (s && Date.now() - t > days * 864e5) out.push({ n: x.name, s: s.size, t });
+  }
+  return out.sort((a, b) => b.s - a.s);
+}));
+ipcMain.handle('trashDownloads', answer(async names => {
+  let n = 0;
+  for (const name of names) if (path.basename(name) === name) await shell.trashItem(path.join(downloads(), name)).then(() => n++, () => {});
+  return n;
+}));

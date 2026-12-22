@@ -37,7 +37,7 @@ const until = async (what, f, ms = 90000) => {
       return result.result.value;
     };
     const text = (i) => js(`document.getElementById('${i}')?.textContent ?? ''`);
-    const idle = () => until('the app to be idle', () => js(`!/^(Reading|Applying|Restoring|Scanning|Checking|Testing|Changing|Putting|Starting|Ending|Cleaning)/.test(document.getElementById('ft').textContent)`));
+    const idle = () => until('the app to be idle', () => js(`!/^(Reading|Applying|Restoring|Scanning|Checking|Testing|Changing|Putting|Starting|Ending|Cleaning|Clearing|Looking|Measuring|Moving|Removing|Running|Closing|Weekly)/.test(document.getElementById('ft').textContent)`));
     await send('Runtime.enable'); await send('Log.enable');
 
     const win = process.platform === 'win32';
@@ -51,7 +51,7 @@ const until = async (what, f, ms = 90000) => {
 
     // every page opens, and the locks match the edition
     await sleep(500);
-    const pages = ['dashboard', 'fortnite', 'aim', 'boost', 'tweaks', 't-rec', 't-perf', 't-input', 't-gpu', 't-cpu', 't-privacy', 't-debloat', 't-adv', 'network', 'devices', 'd-sens', 'd-pad', 'cleanup', 'c-start', 'c-proc', 'restore', 'settings'];
+    const pages = ['dashboard', 'fortnite', 'aim', 'boost', 'tweaks', 't-rec', 't-perf', 't-input', 't-gpu', 't-cpu', 't-privacy', 't-debloat', 't-adv', 'network', 'devices', 'd-sens', 'd-pad', 'check', 'cleanup', 'c-mem', 'c-store', 'c-start', 'c-proc', 'restore', 'settings'];
     let locked = 0;
     for (const p of pages) {
       await js(`location.hash='${p}'`); await sleep(150); if (win) await idle();
@@ -100,6 +100,15 @@ const until = async (what, f, ms = 90000) => {
         await js(`document.getElementById('pgo').click()`);
       }
     }
+    if (win) { // memory, storage and PC check read real values
+      await js(`location.hash='c-mem'`); await sleep(300); await idle();
+      assert.match(await text('ram2'), /\d/, 'cached memory is read'); assert.match(await text('ram4'), /\d/, 'total memory is read');
+      await js(`location.hash='c-store'`); await sleep(300); await idle();
+      assert.match(await text('dsk'), /C:.*free of/s, 'drives are listed');
+      await js(`location.hash='check'`); await sleep(300); await idle();
+      assert(await js(`document.querySelectorAll('#chkl .frow').length`) >= 3, 'PC check lists results: ' + await text('chkl'));
+      console.log('CHECK', await text('chkl'));
+    }
     if (win && process.env.CI) { // these close apps and delete files, so only on a throwaway machine
       const local = process.env.LOCALAPPDATA, click = async (i) => { await js(`document.getElementById('${i}').click()`); await sleep(300); await idle(); };
 
@@ -132,6 +141,17 @@ const until = async (what, f, ms = 90000) => {
       await click('cgo'); await click('cgo');
       assert(!fs.existsSync(path.join(dumps, 'old.dmp')), 'crash dump is deleted');
       assert(fs.existsSync(path.join(keep, 'mine.txt')), 'files behind a linked folder are left alone');
+
+      // RAM cache, largest files and old downloads
+      await js(`location.hash='c-mem'`); await sleep(300); await idle(); await click('ramgo');
+      assert.match(await text('msg'), /^Cleared /, 'RAM cache: ' + await text('msg'));
+      const down = path.join(os.homedir(), 'Downloads'), past = new Date(Date.now() - 2e10); fs.mkdirSync(down, { recursive: true });
+      const big = path.join(down, 'nero-big.bin'); fs.writeFileSync(big, Buffer.alloc(6e7));
+      await js(`location.hash='c-store'`); await sleep(300); await idle(); await click('biggo');
+      assert.match(await text('bigl'), /nero-big\.bin/, 'largest files');
+      execFileSync('powershell.exe', ['-NoProfile', '-Command', `$f=Get-Item '${big}';$f.CreationTime=$f.LastWriteTime=[datetime]'${past.toISOString().slice(0, 10)}'`]);
+      await click('dlgo'); await js(`[...document.querySelectorAll('#dll input')].find(i=>i.dataset.dl==='nero-big.bin').click()`); await click('dldel');
+      assert(!fs.existsSync(big), 'the ticked download is moved to the Recycle Bin');
     }
     assert.deepEqual(problems, [], 'errors in the page');
     console.log(`PASS ${edition}`);
