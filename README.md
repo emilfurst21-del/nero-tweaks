@@ -20,22 +20,20 @@ The installer sets the app up for your user and starts fast. The portable file n
 
 The files are not code signed, so Windows SmartScreen warns the first time. Choose **More info**, then **Run anyway**. All versions are on the [Releases](https://github.com/emilfurst21-del/nero-tweaks/releases) page.
 
-The downloads are version 1.0.0. The features marked *1.1* below are in the source code and not in the downloads yet.
-
 ## What it does
 
 - **Fortnite**: reads your graphics settings, applies an FPS profile and keeps a copy of your own.
 - **Game Boost**: closes background apps before you play and opens them again after.
-- **Games** *(1.1)*: graphics card, priority and Game Boost for each Epic and Steam game, graphics presets for games with a readable settings file, and FPS measured before and after a change.
-- **Aim** *(1.1)*: an aim trainer, a sensitivity finder, and a check of the mouse's real DPI and report rate.
-- **Macros** *(1.1)*: an editor with keyboard, mouse and controller triggers, plus a double-click filter for worn mouse buttons. F9 pauses and F10 stops everything.
+- **Games**: graphics card, priority and Game Boost for each Epic and Steam game, graphics presets for games with a readable settings file, and FPS measured before and after a change.
+- **Aim**: an aim trainer, a sensitivity finder, and a check of the mouse's real DPI and report rate.
+- **Macros**: an editor with keyboard, mouse and controller triggers, plus a double-click filter for worn mouse buttons. F9 pauses and F10 stops everything.
 - **Tweaks**: Windows settings for performance, input, power, network and privacy, plus services and preinstalled apps.
 - **Network**: live ping, DNS speed test, cable before Wi-Fi, and response times to game server regions.
 - **Devices**: keyboard, mouse and controller tests, stick drift, and a sensitivity converter.
 - **Clean up**: temp files, shader caches, startup apps and running programs.
-- **Memory and storage** *(1.1)*: clears the RAM cache, warns about programs that keep growing, and finds large files, old downloads and old Windows files.
-- **PC check** *(1.1)*: screen Hz, memory speed, graphics driver, Resizable BAR, drives and heat.
-- **Look and language** *(1.1)*: your own background, English or Swedish, and a setup file you can save and share.
+- **Memory and storage**: clears the RAM cache, warns about programs that keep growing, and finds large files, old downloads and old Windows files.
+- **PC check**: screen Hz, memory speed, graphics driver, Resizable BAR, drives and heat.
+- **Look and language**: your own background, English or Swedish, and a setup file you can save and share.
 - **Restore**: puts back the original values and makes Windows restore points.
 
 | Tweaks | Clean up |

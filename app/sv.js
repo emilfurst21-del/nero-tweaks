@@ -1351,4 +1351,7 @@ D-pad left | Styrkors vänster
 D-pad right | Styrkors höger
 Double edit | Dubbeledit
 Normal edit | Vanlig edit
+Reading your processor… | Läser din processor…
+Reading your graphics card… | Läser ditt grafikkort…
+No Epic games with a known program file found. | Inga Epic-spel med känd programfil hittades.
 `;
