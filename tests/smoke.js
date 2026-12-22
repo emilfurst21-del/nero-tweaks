@@ -36,8 +36,8 @@ const until = async (what, f, ms = 90000) => {
       if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description || expression);
       return result.result.value;
     };
-    const text = (i) => js(`document.getElementById('${i}').textContent`);
-    const idle = () => until('the app to be idle', () => js(`!/^(Reading|Applying|Restoring|Scanning|Checking|Testing)/.test(document.getElementById('ft').textContent)`));
+    const text = (i) => js(`document.getElementById('${i}')?.textContent ?? ''`);
+    const idle = () => until('the app to be idle', () => js(`!/^(Reading|Applying|Restoring|Scanning|Checking|Testing|Changing|Putting|Starting|Ending|Cleaning)/.test(document.getElementById('ft').textContent)`));
     await send('Runtime.enable'); await send('Log.enable');
 
     const win = process.platform === 'win32';
@@ -99,6 +99,39 @@ const until = async (what, f, ms = 90000) => {
         assert(n <= 2, `ping processes pile up: ${n}`);
         await js(`document.getElementById('pgo').click()`);
       }
+    }
+    if (win && process.env.CI) { // these close apps and delete files, so only on a throwaway machine
+      const local = process.env.LOCALAPPDATA, click = async (i) => { await js(`document.getElementById('${i}').click()`); await sleep(300); await idle(); };
+
+      // Fortnite: apply the first profile, then go back
+      const ini = path.join(local, 'FortniteGame/Saved/Config/WindowsClient/GameUserSettings.ini');
+      const own = '[ScalabilityGroups]\r\nsg.ShadowQuality=3\r\nsg.ViewDistanceQuality=3\r\n\r\n[/Script/FortniteGame.FortGameUserSettings]\r\nFrameRateLimit=144.000000\r\nbUseVSync=True\r\n';
+      fs.mkdirSync(path.dirname(ini), { recursive: true }); fs.writeFileSync(ini, own);
+      await js(`location.hash='fortnite'`); await sleep(300); await click('fread'); await click('fapply');
+      const now = fs.readFileSync(ini, 'utf8');
+      assert.match(now, /sg\.ShadowQuality=0\r\n/); assert.match(now, /bUseVSync=False/); assert.match(now, /FrameRateLimit=0\.000000/);
+      await click('frev'); assert.equal(fs.readFileSync(ini, 'utf8'), own, 'Fortnite revert');
+
+      // Game Boost: closes a stand-in for Spotify and opens it again
+      const fake = path.join(profile, 'Spotify.exe'), count = () => Number(execFileSync('powershell.exe', ['-NoProfile', '-Command', '@(Get-Process Spotify -EA 0).Count'], { encoding: 'utf8' }));
+      fs.copyFileSync(process.execPath, fake);
+      spawn(fake, ['-e', 'setInterval(()=>{},1e3)'], { stdio: 'ignore', detached: true }).unref();
+      await js(`location.hash='boost'`);
+      await until('Spotify in the boost list', () => js(`!!document.querySelector('#blist [data-b=Spotify]')`), 20000);
+      for (const l of await js(`[...document.querySelectorAll('#blist input')].map(i=>i.dataset.b)`)) await js(`(()=>{const i=[...document.querySelectorAll('#blist input')].find(x=>x.dataset.b===${JSON.stringify(l)});if(i&&i.checked!==${l === 'Spotify'})i.click()})()`);
+      await click('bgo'); assert.equal(count(), 0, 'boost closes the app');
+      assert.equal(await text('bstate'), 'Active');
+      await click('bgo'); assert.equal(await text('bstate'), 'Idle');
+
+      // Clean up: removes a crash dump, but not what a linked folder points to
+      const dumps = path.join(local, 'CrashDumps'), keep = path.join(profile, 'keep');
+      fs.mkdirSync(dumps, { recursive: true }); fs.mkdirSync(keep); fs.writeFileSync(path.join(keep, 'mine.txt'), 'x'); fs.writeFileSync(path.join(dumps, 'old.dmp'), 'x'.repeat(5000));
+      fs.symlinkSync(keep, path.join(dumps, 'link'), 'junction');
+      await js(`location.hash='cleanup'`); await sleep(300); await click('cscan');
+      for (const k of await js(`[...document.querySelectorAll('#clist input')].map(i=>i.dataset.cl)`)) await js(`(()=>{const i=document.querySelector('#clist [data-cl=${k}]');if(i.checked!==${k === 'dumps'})i.click()})()`);
+      await click('cgo'); await click('cgo');
+      assert(!fs.existsSync(path.join(dumps, 'old.dmp')), 'crash dump is deleted');
+      assert(fs.existsSync(path.join(keep, 'mine.txt')), 'files behind a linked folder are left alone');
     }
     assert.deepEqual(problems, [], 'errors in the page');
     console.log(`PASS ${edition}`);
